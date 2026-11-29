@@ -1,13 +1,26 @@
-import { Navbar, Nav, Container, Button } from "react-bootstrap";
+import { Navbar, Nav, Container, Button, Badge } from "react-bootstrap";
 import { Link, useNavigate } from "react-router-dom";
+import { obtenerSesion, cerrarSesion } from "../services/api";
 
 function MiNavbar() {
   const navigate = useNavigate();
-  // Revisa si hay sesión activa para cambiar los botones
-  const logueado = localStorage.getItem("sesionActiva") === "true";
+  const sesion = obtenerSesion();
+  const rol = (sesion?.rol || "").toUpperCase();
 
-  const cerrarSesion = () => {
-    localStorage.removeItem("sesionActiva");
+  const obtenerRutaPanel = () => {
+    if (rol === "GERENTE" || rol === "ADMINISTRATIVO") return "/panel-admin";
+    if (rol === "CHOFER") return "/panel-chofer";
+    return "/panel-cliente";
+  };
+
+  const obtenerTextoPanel = () => {
+    if (rol === "GERENTE" || rol === "ADMINISTRATIVO") return "Panel Admin";
+    if (rol === "CHOFER") return "Panel Chofer";
+    return "Mi Panel";
+  };
+
+  const manejarCerrarSesion = () => {
+    cerrarSesion();
     navigate("/");
     window.location.reload();
   };
@@ -16,8 +29,9 @@ function MiNavbar() {
     <Navbar bg="light" expand="lg" className="mb-4 shadow-sm">
       <Container>
         <Navbar.Brand
-          className="d-flex align-items-center"
-          style={{ cursor: "default" }}
+          as={Link}
+          to="/"
+          className="d-flex align-items-center text-decoration-none"
         >
           <img
             src="/img/holding_cars_logo.jpg"
@@ -44,12 +58,33 @@ function MiNavbar() {
             <Nav.Link as={Link} to="/contacto">
               Contacto
             </Nav.Link>
+
+            {sesion && (
+              <Nav.Link
+                as={Link}
+                to={obtenerRutaPanel()}
+                className="fw-bold text-success"
+              >
+                {obtenerTextoPanel()}
+              </Nav.Link>
+            )}
           </Nav>
-          <Nav>
-            {logueado ? (
-              <Button variant="danger" onClick={cerrarSesion}>
-                Cerrar Sesión
-              </Button>
+
+          <Nav className="align-items-center gap-2">
+            {sesion ? (
+              <>
+                <span className="small text-muted me-2">
+                  Hola, <strong>{sesion.nombre}</strong>{" "}
+                  <Badge bg="secondary">{rol}</Badge>
+                </span>
+                <Button
+                  variant="danger"
+                  size="sm"
+                  onClick={manejarCerrarSesion}
+                >
+                  Cerrar Sesión
+                </Button>
+              </>
             ) : (
               <>
                 <Button
@@ -71,4 +106,5 @@ function MiNavbar() {
     </Navbar>
   );
 }
+
 export default MiNavbar;

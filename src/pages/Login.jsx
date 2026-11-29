@@ -1,18 +1,32 @@
 import { useState } from "react";
-import { Container, Row, Col, Form, Button } from "react-bootstrap";
+import { Container, Row, Col, Form, Button, Spinner } from "react-bootstrap";
 import { useNavigate, Link } from "react-router-dom";
+import { apiFetch, guardarSesion } from "../services/api";
 
 function Login() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [cargando, setCargando] = useState(false);
 
-  const manejarLogin = (e) => {
+  const redirigirPorRol = (rol) => {
+    const rolNormalizado = (rol || "").toUpperCase();
+    if (rolNormalizado === "GERENTE" || rolNormalizado === "ADMINISTRATIVO") {
+      navigate("/panel-admin");
+    } else if (rolNormalizado === "CHOFER") {
+      navigate("/panel-chofer");
+    } else {
+      navigate("/panel-cliente");
+    }
+    window.location.reload();
+  };
+
+  const manejarLogin = async (e) => {
     e.preventDefault();
     setError("");
 
-    if (email === "" || password === "") {
+    if (!email.trim() || !password.trim()) {
       setError("Por favor, completa todos los campos.");
       return;
     }
@@ -20,20 +34,24 @@ function Login() {
       setError("Por favor, ingresa un correo válido (debe contener @).");
       return;
     }
-    if (password.length < 4) {
-      setError("La contraseña debe tener al menos 4 caracteres.");
-      return;
+
+    try {
+      setCargando(true);
+      const data = await apiFetch("/auth/login", {
+        method: "POST",
+        body: JSON.stringify({ email, password }),
+      });
+
+      guardarSesion(data);
+      redirigirPorRol(data.rol);
+    } catch (err) {
+      setError(
+        err.message ||
+          "Credenciales inválidas o error de conexión con el servidor.",
+      );
+    } finally {
+      setCargando(false);
     }
-
-    localStorage.setItem("sesionActiva", "true");
-    navigate("/");
-    window.location.reload(); // Recarga para actualizar el Navbar
-  };
-
-  const entrarAdmin = () => {
-    localStorage.setItem("sesionActiva", "true");
-    navigate("/");
-    window.location.reload(); // Recarga para actualizar el Navbar
   };
 
   return (
@@ -57,7 +75,7 @@ function Login() {
           }}
         >
           <Row className="g-0">
-            {/* Panel lateral izquierdo (visible en PC / Tablet grande) */}
+            {/* Panel lateral izquierdo */}
             <Col
               lg={5}
               className="d-none d-lg-flex flex-column justify-content-between"
@@ -85,13 +103,18 @@ function Login() {
                 >
                   Control operativo de tu flota en un solo lugar
                 </h3>
-                <p style={{ fontSize: "0.94rem", lineHeight: 1.6, opacity: 0.9 }}>
+                <p
+                  style={{ fontSize: "0.94rem", lineHeight: 1.6, opacity: 0.9 }}
+                >
                   Accede a tu panel para monitorear traslados en curso, revisar
                   actas digitales y coordinar servicios a domicilio.
                 </p>
               </div>
 
-              <div className="d-flex flex-column gap-2" style={{ fontSize: "0.88rem" }}>
+              <div
+                className="d-flex flex-column gap-2"
+                style={{ fontSize: "0.88rem" }}
+              >
                 <div className="d-flex align-items-center gap-2">
                   <span>✓</span>
                   <span>Torre de control y asignación directa</span>
@@ -102,12 +125,12 @@ function Login() {
                 </div>
                 <div className="d-flex align-items-center gap-2">
                   <span>✓</span>
-                  <span>Acceso rápido de administrador disponible</span>
+                  <span>Acceso autenticado por rol operativo</span>
                 </div>
               </div>
             </Col>
 
-            {/* Columna derecha: Formulario (100% en móvil, 7 cols en PC) */}
+            {/* Columna derecha: Formulario */}
             <Col lg={7} style={{ padding: "36px 28px" }}>
               <div style={{ maxWidth: "420px", margin: "0 auto" }}>
                 <div className="text-center text-lg-start mb-4">
@@ -135,7 +158,13 @@ function Login() {
                   >
                     Iniciar Sesión
                   </h2>
-                  <p style={{ color: "#4a5568", fontSize: "0.92rem", marginBottom: 0 }}>
+                  <p
+                    style={{
+                      color: "#4a5568",
+                      fontSize: "0.92rem",
+                      marginBottom: 0,
+                    }}
+                  >
                     Ingresa a tu cuenta para gestionar traslados y flotas
                   </p>
                 </div>
@@ -143,7 +172,11 @@ function Login() {
                 <Form onSubmit={manejarLogin} noValidate>
                   <Form.Group className="mb-3">
                     <Form.Label
-                      style={{ color: "#1c2424", fontWeight: 600, fontSize: "0.9rem" }}
+                      style={{
+                        color: "#1c2424",
+                        fontWeight: 600,
+                        fontSize: "0.9rem",
+                      }}
                     >
                       Usuario
                     </Form.Label>
@@ -152,6 +185,7 @@ function Login() {
                       placeholder="correo@empresa.cl"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
+                      disabled={cargando}
                       style={{
                         borderRadius: "10px",
                         borderColor: "#cbd5e1",
@@ -163,7 +197,11 @@ function Login() {
 
                   <Form.Group className="mb-3">
                     <Form.Label
-                      style={{ color: "#1c2424", fontWeight: 600, fontSize: "0.9rem" }}
+                      style={{
+                        color: "#1c2424",
+                        fontWeight: 600,
+                        fontSize: "0.9rem",
+                      }}
                     >
                       Contraseña
                     </Form.Label>
@@ -172,6 +210,7 @@ function Login() {
                       placeholder="Ingresa tu contraseña"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
+                      disabled={cargando}
                       style={{
                         borderRadius: "10px",
                         borderColor: "#cbd5e1",
@@ -201,6 +240,7 @@ function Login() {
                   <div className="d-grid gap-2 mt-2">
                     <Button
                       type="submit"
+                      disabled={cargando}
                       className="w-100 text-white fw-semibold"
                       style={{
                         backgroundColor: "#36827f",
@@ -210,23 +250,18 @@ function Login() {
                         fontSize: "0.95rem",
                       }}
                     >
-                      Ingresar
-                    </Button>
-
-                    <Button
-                      type="button"
-                      className="w-100 fw-semibold"
-                      onClick={entrarAdmin}
-                      style={{
-                        backgroundColor: "transparent",
-                        color: "#2c6b68",
-                        borderColor: "#b8d0ce",
-                        borderRadius: "10px",
-                        padding: "11px 20px",
-                        fontSize: "0.92rem",
-                      }}
-                    >
-                      Entrar como Admin
+                      {cargando ? (
+                        <>
+                          <Spinner
+                            animation="border"
+                            size="sm"
+                            className="me-2"
+                          />
+                          Ingresando...
+                        </>
+                      ) : (
+                        "Ingresar"
+                      )}
                     </Button>
                   </div>
                 </Form>

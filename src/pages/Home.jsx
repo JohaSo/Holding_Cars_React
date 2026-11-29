@@ -15,7 +15,7 @@ function Home() {
 
   return (
     <div style={{ backgroundColor: "#f4f8f8", minHeight: "100vh" }}>
-      {/* 1. HERO + RUTA + MÉTRICAS (RESPONSIVE PC Y MÓVIL) */}
+      {/* 1. HERO + RUTA + MÉTRICAS */}
       <section
         style={{
           background: "linear-gradient(180deg, #eaf3f2 0%, #f1f7f6 100%)",
@@ -82,7 +82,7 @@ function Home() {
                 Excel ni WhatsApp improvisado: asignación, GPS y actas digitales.
               </p>
 
-              {/* Botones: en fila en PC, apilados en móvil */}
+              {/* Botones */}
               <div className="d-flex flex-column flex-sm-row gap-3 mb-4">
                 <Link
                   to="/contacto"
@@ -136,34 +136,33 @@ function Home() {
               </div>
             </Col>
 
-            {/* Columna Derecha: Gráfico Origen -> Destino */}
-            <Col lg={5}>
+            {/* Columna Derecha: Origen -> Destino */}
+           <Col lg={5}>
               <div
+                className="d-flex justify-content-center align-items-center"
                 style={{
                   background: "linear-gradient(180deg, #f8fafa 0%, #ffffff 100%)",
                   border: "1px solid #e2e8f0",
                   borderRadius: "20px",
-                  padding: "28px 20px 20px",
+                  padding: "24px",
                   boxShadow: "0 8px 24px rgba(15, 23, 42, 0.04)",
                 }}
               >
-                <svg viewBox="0 0 340 160" style={{ width: "100%", height: "auto", display: "block" }} fill="none">
-                  <path
-                    d="M 55 130 C 100 130, 115 65, 175 75 C 235 85, 255 135, 285 50"
-                    stroke="#48a9a6"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                  />
-                  <circle cx="55" cy="130" r="8" stroke="#48a9a6" strokeWidth="2.2" fill="#ffffff" />
-                  <text x="38" y="152" fill="#475569" fontSize="11" fontWeight="500">Origen</text>
-                  <circle cx="285" cy="50" r="8" stroke="#48a9a6" strokeWidth="2.2" fill="#ffffff" />
-                  <text x="263" y="33" fill="#475569" fontSize="11" fontWeight="500">Destino</text>
-                </svg>
+                <img
+                  src="/img/navegar.png"
+                  alt="Ruta Origen a Destino"
+                  style={{
+                    width: "80%",
+                    maxWidth: "300px",
+                    height: "auto",
+                    objectFit: "contain",
+                  }}
+                />
               </div>
             </Col>
           </Row>
 
-          {/* Tarjetas de métricas: 3 columnas en PC, 1 columna en móvil */}
+          {/* Tarjetas de métricas */}
           <Row className="g-3">
             {metricas.map((item) => (
               <Col md={4} key={item.valor}>
@@ -177,7 +176,15 @@ function Home() {
                     boxShadow: "0 4px 14px rgba(15, 23, 42, 0.03)",
                   }}
                 >
-                  <div style={{ color: "#36948c", fontSize: "2.1rem", fontWeight: 800, lineHeight: 1.15, marginBottom: "6px" }}>
+                  <div
+                    style={{
+                      color: "#36948c",
+                      fontSize: "2.1rem",
+                      fontWeight: 800,
+                      lineHeight: 1.15,
+                      marginBottom: "6px",
+                    }}
+                  >
                     {item.valor}
                   </div>
                   <div style={{ color: "#4a5568", fontSize: "0.95rem", fontWeight: 500 }}>
@@ -190,7 +197,7 @@ function Home() {
         </Container>
       </section>
 
-      {/* 2. CATÁLOGO DE VEHÍCULOS */}
+      {/* CATÁLOGO DE VEHÍCULOS */}
       <Container style={{ maxWidth: "1140px" }} className="py-5">
         {autoSeleccionado && (
           <Alert variant="success" className="text-center shadow-sm">

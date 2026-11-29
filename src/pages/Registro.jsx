@@ -1,33 +1,84 @@
 import { useState } from "react";
-import { Container, Row, Col, Form, Button } from "react-bootstrap";
+import { Container, Row, Col, Form, Button, Spinner } from "react-bootstrap";
 import { useNavigate, Link } from "react-router-dom";
+import { apiFetch } from "../services/api";
 
 function Registro() {
   const navigate = useNavigate();
-  const [nombre, setNombre] = useState("");
-  const [correo, setCorreo] = useState("");
-  const [password, setPassword] = useState("");
+  const [formData, setFormData] = useState({
+    nombre: "",
+    email: "",
+    telefono: "",
+    direccion: "",
+    password: "",
+    confirmarPassword: "",
+  });
   const [error, setError] = useState("");
+  const [exito, setExito] = useState("");
+  const [cargando, setCargando] = useState(false);
 
-  const manejarRegistro = (e) => {
+  const manejarCambio = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const manejarRegistro = async (e) => {
     e.preventDefault();
     setError("");
+    setExito("");
 
-    if (nombre === "" || correo === "" || password === "") {
-      setError("Por favor, completa todos los campos.");
+    if (
+      !formData.nombre.trim() ||
+      !formData.email.trim() ||
+      !formData.password.trim()
+    ) {
+      setError(
+        "Por favor, completa los campos obligatorios (Nombre, Correo y Contraseña).",
+      );
       return;
     }
-    if (!correo.includes("@")) {
-      setError("Por favor, ingresa un correo válido (debe contener @).");
+    if (!formData.email.includes("@")) {
+      setError("Por favor, ingresa un correo electrónico válido.");
       return;
     }
-    if (password.length < 4) {
+    if (formData.password.length < 4) {
       setError("La contraseña debe tener al menos 4 caracteres.");
       return;
     }
+    if (formData.password !== formData.confirmarPassword) {
+      setError("Las contraseñas no coinciden.");
+      return;
+    }
 
-    alert("Cuenta creada con éxito. Ahora puedes iniciar sesión.");
-    navigate("/login");
+    try {
+      setCargando(true);
+      await apiFetch("/clientes", {
+        method: "POST",
+        body: JSON.stringify({
+          nombre: formData.nombre.trim(),
+          email: formData.email.trim(),
+          telefono: formData.telefono.trim(),
+          direccion: formData.direccion.trim(),
+          password: formData.password,
+        }),
+      });
+
+      setExito(
+        "¡Cuenta creada exitosamente! Redirigiendo al inicio de sesión...",
+      );
+      setTimeout(() => {
+        navigate("/login");
+      }, 1500);
+    } catch (err) {
+      setError(
+        err.message ||
+          "No se pudo completar el registro. Verifica si el correo ya existe.",
+      );
+    } finally {
+      setCargando(false);
+    }
   };
 
   return (
@@ -51,7 +102,7 @@ function Registro() {
           }}
         >
           <Row className="g-0">
-            {/* Panel lateral izquierdo (visible en PC / Tablet grande) */}
+            {/* Panel lateral izquierdo */}
             <Col
               lg={5}
               className="d-none d-lg-flex flex-column justify-content-between"
@@ -77,34 +128,39 @@ function Registro() {
                   className="fw-bold mb-3"
                   style={{ fontSize: "1.65rem", lineHeight: 1.25 }}
                 >
-                  Gestiona tu flota con trazabilidad digital
+                  Digitaliza la gestión de tu flota empresarial
                 </h3>
-                <p style={{ fontSize: "0.94rem", lineHeight: 1.6, opacity: 0.9 }}>
-                  Crea tu cuenta corporativa para solicitar traslados, lavado,
-                  grúa o revisión técnica a domicilio sin depender de Excel ni
-                  WhatsApp.
+                <p
+                  style={{ fontSize: "0.94rem", lineHeight: 1.6, opacity: 0.9 }}
+                >
+                  Crea tu cuenta de cliente para solicitar traslados, revisar
+                  actas digitales de retiro/entrega y monitorear servicios en
+                  tiempo real.
                 </p>
               </div>
 
-              <div className="d-flex flex-column gap-2" style={{ fontSize: "0.88rem" }}>
+              <div
+                className="d-flex flex-column gap-2"
+                style={{ fontSize: "0.88rem" }}
+              >
                 <div className="d-flex align-items-center gap-2">
                   <span>✓</span>
-                  <span>Seguimiento GPS en tiempo real</span>
+                  <span>Registro inmediato con acceso a portal cliente</span>
                 </div>
                 <div className="d-flex align-items-center gap-2">
                   <span>✓</span>
-                  <span>Actas digitales respaldadas al cierre</span>
+                  <span>Trazabilidad de kilometraje y combustible</span>
                 </div>
                 <div className="d-flex align-items-center gap-2">
                   <span>✓</span>
-                  <span>Cobertura a domicilio para empresas</span>
+                  <span>Respaldo digital de cada movimiento</span>
                 </div>
               </div>
             </Col>
 
-            {/* Columna derecha: Formulario (100% en móvil, 7 cols en PC) */}
+            {/* Columna derecha: Formulario */}
             <Col lg={7} style={{ padding: "36px 28px" }}>
-              <div style={{ maxWidth: "420px", margin: "0 auto" }}>
+              <div style={{ maxWidth: "440px", margin: "0 auto" }}>
                 <div className="text-center text-lg-start mb-4">
                   <span
                     className="d-inline-block mb-2"
@@ -118,7 +174,7 @@ function Registro() {
                       fontWeight: 600,
                     }}
                   >
-                    Plataforma Corporativa
+                    Acta de Nuevo Cliente
                   </span>
                   <h2
                     className="fw-bold mb-1"
@@ -130,71 +186,169 @@ function Registro() {
                   >
                     Crear Cuenta
                   </h2>
-                  <p style={{ color: "#4a5568", fontSize: "0.92rem", marginBottom: 0 }}>
-                    Regístrate para gestionar tus servicios y actas digitales
+                  <p
+                    style={{
+                      color: "#4a5568",
+                      fontSize: "0.92rem",
+                      marginBottom: 0,
+                    }}
+                  >
+                    Completa tus datos para comenzar a operar con Holding Cars
                   </p>
                 </div>
 
                 <Form onSubmit={manejarRegistro} noValidate>
                   <Form.Group className="mb-3">
                     <Form.Label
-                      style={{ color: "#1c2424", fontWeight: 600, fontSize: "0.9rem" }}
+                      style={{
+                        color: "#1c2424",
+                        fontWeight: 600,
+                        fontSize: "0.9rem",
+                      }}
                     >
-                      Nombre
+                      Nombre o Razón Social *
                     </Form.Label>
                     <Form.Control
                       type="text"
-                      placeholder="Ej: Juan Pérez"
-                      value={nombre}
-                      onChange={(e) => setNombre(e.target.value)}
+                      name="nombre"
+                      placeholder="Ej: Transportes Pacífico SpA"
+                      value={formData.nombre}
+                      onChange={manejarCambio}
+                      disabled={cargando}
                       style={{
                         borderRadius: "10px",
                         borderColor: "#cbd5e1",
-                        padding: "11px 14px",
-                        fontSize: "0.95rem",
+                        padding: "10px 14px",
                       }}
                     />
                   </Form.Group>
 
+                  <Row className="g-2 mb-3">
+                    <Col sm={6}>
+                      <Form.Label
+                        style={{
+                          color: "#1c2424",
+                          fontWeight: 600,
+                          fontSize: "0.9rem",
+                        }}
+                      >
+                        Correo electrónico *
+                      </Form.Label>
+                      <Form.Control
+                        type="email"
+                        name="email"
+                        placeholder="contacto@empresa.cl"
+                        value={formData.email}
+                        onChange={manejarCambio}
+                        disabled={cargando}
+                        style={{
+                          borderRadius: "10px",
+                          borderColor: "#cbd5e1",
+                          padding: "10px 14px",
+                        }}
+                      />
+                    </Col>
+                    <Col sm={6}>
+                      <Form.Label
+                        style={{
+                          color: "#1c2424",
+                          fontWeight: 600,
+                          fontSize: "0.9rem",
+                        }}
+                      >
+                        Teléfono
+                      </Form.Label>
+                      <Form.Control
+                        type="tel"
+                        name="telefono"
+                        placeholder="+56 9 1234 5678"
+                        value={formData.telefono}
+                        onChange={manejarCambio}
+                        disabled={cargando}
+                        style={{
+                          borderRadius: "10px",
+                          borderColor: "#cbd5e1",
+                          padding: "10px 14px",
+                        }}
+                      />
+                    </Col>
+                  </Row>
+
                   <Form.Group className="mb-3">
                     <Form.Label
-                      style={{ color: "#1c2424", fontWeight: 600, fontSize: "0.9rem" }}
+                      style={{
+                        color: "#1c2424",
+                        fontWeight: 600,
+                        fontSize: "0.9rem",
+                      }}
                     >
-                      Correo
+                      Dirección Comercial
                     </Form.Label>
                     <Form.Control
-                      type="email"
-                      placeholder="correo@empresa.cl"
-                      value={correo}
-                      onChange={(e) => setCorreo(e.target.value)}
+                      type="text"
+                      name="direccion"
+                      placeholder="Av. Providencia 1234, Santiago"
+                      value={formData.direccion}
+                      onChange={manejarCambio}
+                      disabled={cargando}
                       style={{
                         borderRadius: "10px",
                         borderColor: "#cbd5e1",
-                        padding: "11px 14px",
-                        fontSize: "0.95rem",
+                        padding: "10px 14px",
                       }}
                     />
                   </Form.Group>
 
-                  <Form.Group className="mb-3">
-                    <Form.Label
-                      style={{ color: "#1c2424", fontWeight: 600, fontSize: "0.9rem" }}
-                    >
-                      Contraseña
-                    </Form.Label>
-                    <Form.Control
-                      type="password"
-                      placeholder="Mínimo 4 caracteres"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      style={{
-                        borderRadius: "10px",
-                        borderColor: "#cbd5e1",
-                        padding: "11px 14px",
-                        fontSize: "0.95rem",
-                      }}
-                    />
-                  </Form.Group>
+                  <Row className="g-2 mb-3">
+                    <Col sm={6}>
+                      <Form.Label
+                        style={{
+                          color: "#1c2424",
+                          fontWeight: 600,
+                          fontSize: "0.9rem",
+                        }}
+                      >
+                        Contraseña *
+                      </Form.Label>
+                      <Form.Control
+                        type="password"
+                        name="password"
+                        placeholder="Mínimo 4 caracteres"
+                        value={formData.password}
+                        onChange={manejarCambio}
+                        disabled={cargando}
+                        style={{
+                          borderRadius: "10px",
+                          borderColor: "#cbd5e1",
+                          padding: "10px 14px",
+                        }}
+                      />
+                    </Col>
+                    <Col sm={6}>
+                      <Form.Label
+                        style={{
+                          color: "#1c2424",
+                          fontWeight: 600,
+                          fontSize: "0.9rem",
+                        }}
+                      >
+                        Confirmar *
+                      </Form.Label>
+                      <Form.Control
+                        type="password"
+                        name="confirmarPassword"
+                        placeholder="Repite contraseña"
+                        value={formData.confirmarPassword}
+                        onChange={manejarCambio}
+                        disabled={cargando}
+                        style={{
+                          borderRadius: "10px",
+                          borderColor: "#cbd5e1",
+                          padding: "10px 14px",
+                        }}
+                      />
+                    </Col>
+                  </Row>
 
                   {error && (
                     <div
@@ -213,8 +367,26 @@ function Registro() {
                     </div>
                   )}
 
+                  {exito && (
+                    <div
+                      className="mb-3"
+                      style={{
+                        backgroundColor: "#f0fdf4",
+                        border: "1px solid #bbf7d0",
+                        color: "#15803d",
+                        borderRadius: "10px",
+                        padding: "10px 14px",
+                        fontSize: "0.86rem",
+                        fontWeight: 500,
+                      }}
+                    >
+                      {exito}
+                    </div>
+                  )}
+
                   <Button
                     type="submit"
+                    disabled={cargando}
                     className="w-100 text-white fw-semibold mt-1"
                     style={{
                       backgroundColor: "#36827f",
@@ -224,7 +396,18 @@ function Registro() {
                       fontSize: "0.95rem",
                     }}
                   >
-                    Guardar
+                    {cargando ? (
+                      <>
+                        <Spinner
+                          animation="border"
+                          size="sm"
+                          className="me-2"
+                        />
+                        Registrando...
+                      </>
+                    ) : (
+                      "Crear Cuenta"
+                    )}
                   </Button>
                 </Form>
 
