@@ -26,14 +26,15 @@ function PanelAdmin() {
   const [cargando, setCargando] = useState(false);
   const [mensaje, setMensaje] = useState({ tipo: "", texto: "" });
 
-  // Formulario de creación de vehículo
+  // Formulario de creación de vehículo (alineado con Vehiculo.java)
   const [nuevoVehiculo, setNuevoVehiculo] = useState({
     patente: "",
     marca: "",
     modelo: "",
-    anio: 2025,
     kilometraje: 0,
-    estado: "DISPONIBLE",
+    combustible: 8,
+    idflota: 1,
+    estado: "disponible",
   });
 
   const cargarTodo = async () => {
@@ -77,10 +78,13 @@ function PanelAdmin() {
       await apiFetch("/vehiculos", {
         method: "POST",
         body: JSON.stringify({
-          ...nuevoVehiculo,
           patente: nuevoVehiculo.patente.toUpperCase(),
-          anio: Number(nuevoVehiculo.anio),
+          marca: nuevoVehiculo.marca,
+          modelo: nuevoVehiculo.modelo,
           kilometraje: Number(nuevoVehiculo.kilometraje),
+          combustible: Number(nuevoVehiculo.combustible),
+          idflota: Number(nuevoVehiculo.idflota),
+          estado: nuevoVehiculo.estado,
         }),
       });
 
@@ -92,9 +96,10 @@ function PanelAdmin() {
         patente: "",
         marca: "",
         modelo: "",
-        anio: 2025,
         kilometraje: 0,
-        estado: "DISPONIBLE",
+        combustible: 8,
+        idflota: 1,
+        estado: "disponible",
       });
       cargarTodo();
     } catch (err) {
@@ -238,18 +243,7 @@ function PanelAdmin() {
                         />
                       </Form.Group>
 
-                      <Row className="g-2 mb-3">
-                        <Col>
-                          <Form.Label className="small fw-semibold">Año</Form.Label>
-                          <Form.Control
-                            type="number"
-                            value={nuevoVehiculo.anio}
-                            onChange={(e) =>
-                              setNuevoVehiculo({ ...nuevoVehiculo, anio: e.target.value })
-                            }
-                            required
-                          />
-                        </Col>
+                      <Row className="g-2 mb-2">
                         <Col>
                           <Form.Label className="small fw-semibold">Kilometraje</Form.Label>
                           <Form.Control
@@ -261,7 +255,33 @@ function PanelAdmin() {
                             required
                           />
                         </Col>
+                        <Col>
+                          <Form.Label className="small fw-semibold">Combustible (1-8)</Form.Label>
+                          <Form.Control
+                            type="number"
+                            min={1}
+                            max={8}
+                            value={nuevoVehiculo.combustible}
+                            onChange={(e) =>
+                              setNuevoVehiculo({ ...nuevoVehiculo, combustible: e.target.value })
+                            }
+                            required
+                          />
+                        </Col>
                       </Row>
+
+                      <Form.Group className="mb-3">
+                        <Form.Label className="small fw-semibold">ID Flota</Form.Label>
+                        <Form.Control
+                          type="number"
+                          min={1}
+                          value={nuevoVehiculo.idflota}
+                          onChange={(e) =>
+                            setNuevoVehiculo({ ...nuevoVehiculo, idflota: e.target.value })
+                          }
+                          required
+                        />
+                      </Form.Group>
 
                       <Button type="submit" variant="danger" className="w-100 fw-semibold">
                         + Agregar a Flota
@@ -290,7 +310,7 @@ function PanelAdmin() {
                           <tr>
                             <th>Patente</th>
                             <th>Marca / Modelo</th>
-                            <th>Año</th>
+                            <th>Combustible</th>
                             <th>Km</th>
                             <th>Estado</th>
                             <th>Acciones</th>
@@ -301,10 +321,10 @@ function PanelAdmin() {
                             <tr key={v.id || v.patente || idx}>
                               <td className="fw-bold">{v.patente}</td>
                               <td>{`${v.marca || ""} ${v.modelo || ""}`.trim()}</td>
-                              <td>{v.anio}</td>
+                              <td>{v.combustible}/8</td>
                               <td>{v.kilometraje} km</td>
                               <td>
-                                <Badge bg="success">{v.estado || "DISPONIBLE"}</Badge>
+                                <Badge bg="success">{v.estado || "disponible"}</Badge>
                               </td>
                               <td>
                                 <Button
@@ -375,7 +395,7 @@ function PanelAdmin() {
                         <td>{ch.email}</td>
                         <td>
                           <Badge bg="warning" text="dark">
-                            {ch.licencia || "Clase B / A"}
+                            {ch.tipoLicencia || "B"}
                           </Badge>
                         </td>
                       </tr>

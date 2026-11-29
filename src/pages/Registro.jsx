@@ -7,9 +7,12 @@ function Registro() {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     nombre: "",
+    rut: "",
     email: "",
     telefono: "",
     direccion: "",
+    tipoCliente: "EMPRESA",
+    contactoCliente: "",
     password: "",
     confirmarPassword: "",
   });
@@ -31,15 +34,17 @@ function Registro() {
 
     if (
       !formData.nombre.trim() ||
+      !formData.rut.trim() ||
       !formData.email.trim() ||
+      !formData.telefono.trim() ||
+      !formData.direccion.trim() ||
+      !formData.contactoCliente.trim() ||
       !formData.password.trim()
     ) {
-      setError(
-        "Por favor, completa los campos obligatorios (Nombre, Correo y Contraseña).",
-      );
+      setError("Por favor, completa todos los campos obligatorios (*).");
       return;
     }
-    if (!formData.email.includes("@")) {
+    if (!formData.email.includes("@") || !formData.email.includes(".")) {
       setError("Por favor, ingresa un correo electrónico válido.");
       return;
     }
@@ -58,9 +63,12 @@ function Registro() {
         method: "POST",
         body: JSON.stringify({
           nombre: formData.nombre.trim(),
+          rut: formData.rut.trim(),
           email: formData.email.trim(),
           telefono: formData.telefono.trim(),
           direccion: formData.direccion.trim(),
+          tipoCliente: formData.tipoCliente,
+          contactoCliente: formData.contactoCliente.trim(),
           password: formData.password,
         }),
       });
@@ -74,7 +82,7 @@ function Registro() {
     } catch (err) {
       setError(
         err.message ||
-          "No se pudo completar el registro. Verifica si el correo ya existe.",
+          "No se pudo completar el registro. Verifica si el RUT o correo ya existen.",
       );
     } finally {
       setCargando(false);
@@ -160,7 +168,7 @@ function Registro() {
 
             {/* Columna derecha: Formulario */}
             <Col lg={7} style={{ padding: "36px 28px" }}>
-              <div style={{ maxWidth: "440px", margin: "0 auto" }}>
+              <div style={{ maxWidth: "460px", margin: "0 auto" }}>
                 <div className="text-center text-lg-start mb-4">
                   <span
                     className="d-inline-block mb-2"
@@ -198,30 +206,108 @@ function Registro() {
                 </div>
 
                 <Form onSubmit={manejarRegistro} noValidate>
-                  <Form.Group className="mb-3">
-                    <Form.Label
-                      style={{
-                        color: "#1c2424",
-                        fontWeight: 600,
-                        fontSize: "0.9rem",
-                      }}
-                    >
-                      Nombre o Razón Social *
-                    </Form.Label>
-                    <Form.Control
-                      type="text"
-                      name="nombre"
-                      placeholder="Ej: Transportes Pacífico SpA"
-                      value={formData.nombre}
-                      onChange={manejarCambio}
-                      disabled={cargando}
-                      style={{
-                        borderRadius: "10px",
-                        borderColor: "#cbd5e1",
-                        padding: "10px 14px",
-                      }}
-                    />
-                  </Form.Group>
+                  <Row className="g-2 mb-3">
+                    <Col sm={7}>
+                      <Form.Label
+                        style={{
+                          color: "#1c2424",
+                          fontWeight: 600,
+                          fontSize: "0.9rem",
+                        }}
+                      >
+                        Nombre o Razón Social *
+                      </Form.Label>
+                      <Form.Control
+                        type="text"
+                        name="nombre"
+                        placeholder="Ej: Transportes Pacífico SpA"
+                        value={formData.nombre}
+                        onChange={manejarCambio}
+                        disabled={cargando}
+                        style={{
+                          borderRadius: "10px",
+                          borderColor: "#cbd5e1",
+                          padding: "10px 14px",
+                        }}
+                      />
+                    </Col>
+                    <Col sm={5}>
+                      <Form.Label
+                        style={{
+                          color: "#1c2424",
+                          fontWeight: 600,
+                          fontSize: "0.9rem",
+                        }}
+                      >
+                        RUT *
+                      </Form.Label>
+                      <Form.Control
+                        type="text"
+                        name="rut"
+                        placeholder="76.123.456-7"
+                        value={formData.rut}
+                        onChange={manejarCambio}
+                        disabled={cargando}
+                        style={{
+                          borderRadius: "10px",
+                          borderColor: "#cbd5e1",
+                          padding: "10px 14px",
+                        }}
+                      />
+                    </Col>
+                  </Row>
+
+                  <Row className="g-2 mb-3">
+                    <Col sm={6}>
+                      <Form.Label
+                        style={{
+                          color: "#1c2424",
+                          fontWeight: 600,
+                          fontSize: "0.9rem",
+                        }}
+                      >
+                        Tipo de Cliente *
+                      </Form.Label>
+                      <Form.Select
+                        name="tipoCliente"
+                        value={formData.tipoCliente}
+                        onChange={manejarCambio}
+                        disabled={cargando}
+                        style={{
+                          borderRadius: "10px",
+                          borderColor: "#cbd5e1",
+                          padding: "10px 14px",
+                        }}
+                      >
+                        <option value="EMPRESA">EMPRESA</option>
+                        <option value="PERSONA NATURAL">PERSONA NATURAL</option>
+                      </Form.Select>
+                    </Col>
+                    <Col sm={6}>
+                      <Form.Label
+                        style={{
+                          color: "#1c2424",
+                          fontWeight: 600,
+                          fontSize: "0.9rem",
+                        }}
+                      >
+                        Persona de Contacto *
+                      </Form.Label>
+                      <Form.Control
+                        type="text"
+                        name="contactoCliente"
+                        placeholder="Ej: María González"
+                        value={formData.contactoCliente}
+                        onChange={manejarCambio}
+                        disabled={cargando}
+                        style={{
+                          borderRadius: "10px",
+                          borderColor: "#cbd5e1",
+                          padding: "10px 14px",
+                        }}
+                      />
+                    </Col>
+                  </Row>
 
                   <Row className="g-2 mb-3">
                     <Col sm={6}>
@@ -256,7 +342,7 @@ function Registro() {
                           fontSize: "0.9rem",
                         }}
                       >
-                        Teléfono
+                        Teléfono *
                       </Form.Label>
                       <Form.Control
                         type="tel"
@@ -282,7 +368,7 @@ function Registro() {
                         fontSize: "0.9rem",
                       }}
                     >
-                      Dirección Comercial
+                      Dirección Comercial *
                     </Form.Label>
                     <Form.Control
                       type="text"
