@@ -3,6 +3,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import MiNavbar from "./components/Navbar";
 import RutaProtegida from "./components/RutaProtegida";
 import Home from "./pages/Home";
+import Catalogo from "./pages/Catalogo";
 import Ofertas from "./pages/Ofertas";
 import Nosotros from "./pages/Nosotros";
 import Contacto from "./pages/Contacto";
@@ -19,6 +20,7 @@ function App() {
       <Routes>
         {/* Rutas públicas */}
         <Route path="/" element={<Home />} />
+        <Route path="/catalogo" element={<Catalogo />} />
         <Route path="/ofertas" element={<Ofertas />} />
         <Route path="/nosotros" element={<Nosotros />} />
         <Route path="/contacto" element={<Contacto />} />

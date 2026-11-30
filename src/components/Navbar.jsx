@@ -25,8 +25,8 @@ function MiNavbar() {
     window.location.reload();
   };
 
-  return (
-    <Navbar bg="light" expand="lg" className="mb-4 shadow-sm">
+  rreturn (
+    <Navbar bg="light" expand="lg" className="shadow-sm">
       <Container>
         <Navbar.Brand
           as={Link}
@@ -48,6 +48,9 @@ function MiNavbar() {
           <Nav className="me-auto">
             <Nav.Link as={Link} to="/">
               Home
+            </Nav.Link>
+            <Nav.Link as={Link} to="/catalogo">
+              Catálogo
             </Nav.Link>
             <Nav.Link as={Link} to="/ofertas">
               Ofertas

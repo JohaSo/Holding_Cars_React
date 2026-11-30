@@ -1,12 +1,7 @@
-import { Container, Row, Col, Alert } from "react-bootstrap";
-import { useState } from "react";
+import { Container, Row, Col } from "react-bootstrap";
 import { Link } from "react-router-dom";
-import VehiculoCard from "../components/VehiculoCard";
-import { vehiculos } from "../data/vehiculos";
 
 function Home() {
-  const [autoSeleccionado, setAutoSeleccionado] = useState(null);
-
   const metricas = [
     { valor: "+1.500", descripcion: "servicios mensuales" },
     { valor: "~70", descripcion: "traslados diarios" },
@@ -14,12 +9,12 @@ function Home() {
   ];
 
   return (
-    <div style={{ backgroundColor: "#f4f8f8", minHeight: "100vh" }}>
-      {/* 1. HERO + RUTA + MÉTRICAS */}
+    <div style={{ backgroundColor: "#f4f8f8", minHeight: "calc(100vh - 80px)" }}>
+      {/* HERO + RUTA + MÉTRICAS */}
       <section
         style={{
-          background: "linear-gradient(180deg, #eaf3f2 0%, #f1f7f6 100%)",
-          padding: "48px 16px 56px",
+          background: "linear-gradient(180deg, #eaf3f2 0%, #f4f8f8 100%)",
+          padding: "48px 16px 64px",
         }}
       >
         <Container style={{ maxWidth: "1140px" }}>
@@ -98,10 +93,10 @@ function Home() {
                   Solicitar un servicio
                 </Link>
                 <Link
-                  to="/nosotros"
+                  to="/catalogo"
                   className="btn fw-semibold"
                   style={{
-                    backgroundColor: "transparent",
+                    backgroundColor: "#ffffff",
                     color: "#2c6b68",
                     borderColor: "#b8d0ce",
                     borderRadius: "10px",
@@ -109,7 +104,7 @@ function Home() {
                     fontSize: "0.95rem",
                   }}
                 >
-                  Conocer Holding Cars
+                  Explorar catálogo
                 </Link>
               </div>
 
@@ -137,7 +132,7 @@ function Home() {
             </Col>
 
             {/* Columna Derecha: Origen -> Destino */}
-           <Col lg={5}>
+            <Col lg={5}>
               <div
                 className="d-flex justify-content-center align-items-center"
                 style={{
@@ -196,26 +191,6 @@ function Home() {
           </Row>
         </Container>
       </section>
-
-      {/* CATÁLOGO DE VEHÍCULOS */}
-      <Container style={{ maxWidth: "1140px" }} className="py-5">
-        {autoSeleccionado && (
-          <Alert variant="success" className="text-center shadow-sm">
-            ¡Has seleccionado el {autoSeleccionado.marca} {autoSeleccionado.modelo}!
-          </Alert>
-        )}
-
-        <h2 className="text-center mb-4 fw-bold" style={{ color: "#1c2424", fontSize: "1.85rem" }}>
-          Catálogo de Vehículos
-        </h2>
-        <Row className="justify-content-center g-4">
-          {vehiculos.map((auto) => (
-            <Col lg={4} md={6} key={auto.id} className="d-flex justify-content-center">
-              <VehiculoCard vehiculo={auto} alHacerClic={setAutoSeleccionado} />
-            </Col>
-          ))}
-        </Row>
-      </Container>
     </div>
   );
 }
