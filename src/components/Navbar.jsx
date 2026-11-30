@@ -25,7 +25,7 @@ function MiNavbar() {
     window.location.reload();
   };
 
-  rreturn (
+  return (
     <Navbar bg="light" expand="lg" className="shadow-sm">
       <Container>
         <Navbar.Brand

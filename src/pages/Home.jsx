@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 
 function Home() {
   const metricas = [
-    { valor: "+1.500", descripcion: "servicios mensuales" },
-    { valor: "~70", descripcion: "traslados diarios" },
+    { valor: "+2.000", descripcion: "servicios mensuales" },
+    { valor: "100", descripcion: "traslados diarios" },
     { valor: "4", descripcion: "tipos de servicio en una sola plataforma" },
   ];
 
@@ -25,7 +25,7 @@ function Home() {
                 className="d-inline-block mb-3"
                 style={{
                   backgroundColor: "#ffffff",
-                  color: "#2f7a78",
+                  color: "#77deda",
                   border: "1px solid #cde0de",
                   borderRadius: "999px",
                   padding: "6px 14px",
@@ -45,10 +45,7 @@ function Home() {
                   color: "#1e293b",
                 }}
               >
-                HOLDING{" "}
-                <span style={{ color: "transparent", WebkitTextStroke: "1px #48a9a6" }}>
-                  CARS
-                </span>
+                HOLDING CARS
               </div>
 
               <h1

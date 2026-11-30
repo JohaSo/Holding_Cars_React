@@ -45,7 +45,7 @@ function Contacto() {
           }}
         >
           <Row className="g-0">
-            {/* Panel lateral izquierdo (visible en PC / Tablet grande) */}
+            {/* Panel lateral izquierdo*/}
             <Col
               lg={5}
               className="d-none d-lg-flex flex-column justify-content-between"
@@ -81,21 +81,18 @@ function Contacto() {
 
               <div className="d-flex flex-column gap-2" style={{ fontSize: "0.88rem" }}>
                 <div className="d-flex align-items-center gap-2">
-                  <span>✓</span>
                   <span>Traslado de unidades punto a punto</span>
                 </div>
                 <div className="d-flex align-items-center gap-2">
-                  <span>✓</span>
                   <span>Lavado corporativo a domicilio</span>
                 </div>
                 <div className="d-flex align-items-center gap-2">
-                  <span>✓</span>
                   <span>Gestión de revisión técnica y grúa</span>
                 </div>
               </div>
             </Col>
 
-            {/* Columna derecha: Formulario (100% en móvil, 7 cols en PC) */}
+            {/* Columna derecha */}
             <Col lg={7} style={{ padding: "36px 28px" }}>
               <div style={{ maxWidth: "460px", margin: "0 auto" }}>
                 <div className="text-center text-lg-start mb-4">
